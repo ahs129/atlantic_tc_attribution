@@ -128,3 +128,6 @@ The grid is Atlantic region {MDR, N. Atlantic 0–60N} × reference {20S–20N, 
 - `outputs/`: everything the pipeline generates: the report, out-of-sample tables, figure, and AGU deck
 - `attribution_writeup.md`, `fig_attribution.png`, `Atlantic_TC_attribution_AGU.pptx`: first-pass write-up, figure, and talk
 - `code/`: the first-pass scripts (superseded; `build_deck.js` builds the deck)
+
+## Session history
+See `docs/notes.md` for the reasoning and one-off results behind the current state, and `docs/session_*_transcript.md` for full conversation transcripts.

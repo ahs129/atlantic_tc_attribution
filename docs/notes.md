@@ -1,0 +1,84 @@
+# Session notes
+
+A running log of what was done, why, and results that aren't stored anywhere else.
+CLAUDE.md holds the current state of the project; this file holds the history and reasoning.
+
+## 2026-10-07: pipeline rebuild, out-of-sample tests, index sensitivity
+
+Full readable transcript: [session_2026-10-07_transcript.md](session_2026-10-07_transcript.md).
+The raw app export (`session-export-1791395383847.zip`) is in ~/Downloads.
+
+### 1. Rebuilt the first pass as a reproducible pipeline
+- **What:** the `tcattr` package (uv project). Data now come straight from the sources (HURDAT2, ERSSTv5 over OPeNDAP, CPC RONI). Hand-rolled IRLS is replaced by a statsmodels quasi-Poisson GLM. Paths are relative.
+- **Check:** on the frozen first-pass tables (`data/legacy/`), every key result in CLAUDE.md reproduces exactly. Regression tests in `tests/` enforce this.
+- **Rebuilt data:** results agree within ~1 percentage point. The baseline ACE split is 98% / 13%, vs 97% / 14% on the legacy data.
+- **Data decisions and why:**
+  - *Subtropical storms count* toward ACE and named storms. This matches the CSU table the first pass used, and without it the counts don't match.
+  - *East Pacific portions of crossover storms are dropped,* using a hand-drawn divide along Central America. Without it, Bonnie 2022 adds 16 ACE and a hurricane.
+  - Since 1980, HURDAT2 counts match the CSU table exactly; ACE is within 3%. Before 1976 the values differ more, because the HURDAT reanalysis now runs through 1975.
+  - *ERSST is fetched in 5-year chunks.* One big OPeNDAP request silently returned all zeros. Each chunk is now sanity-checked.
+
+### 2. Out-of-sample test
+- **Why:** the 1980–2025 attribution takes the sensitivities, trends and observed trend all from the same years. That can't test whether year-to-year sensitivities also apply to multidecadal trends.
+- **How:** fit on 1950–79 and predict the 1980–2025 trend (forward); fit on 1980–2025 and hindcast 1950–79 (reverse).
+- **Result (ACE, MDR − tropical mean):**
+  - Forward: predicted +0.119 vs observed +0.140 ln/decade (85%).
+  - Reverse: predicted −0.176 vs observed −0.229 (77%).
+  - Hurricanes and major hurricanes are also OK both ways.
+  - Named storms fail: forward prediction ~0 vs observed +0.17. This is consistent with detection improvements.
+- **The RN34 sensitivity is unstable:** ~0 before 1980 (−0.12 alone) vs −0.13 after (−0.30 alone).
+
+### 3. Why the Pacific coefficient depends on the Atlantic index (explanation)
+- Coefficients are partial effects. The baseline Atlantic index (MDR − tropical mean) shares the tropical mean with RN34, so it partly acts as an ENSO index (detrended corr −0.51).
+- The identity β_RN34(alone) ≈ β_RN34(joint) + β_RSST(joint) × γ splits the total ENSO effect (≈ −0.30/K) into the part carried by the Atlantic index and the direct part. Here γ is the detrended slope of RSST on RN34. The identity is exact for OLS and approximate for the log-link GLM.
+- Counting the indirect path, the Pacific share is ~30% regardless of index. This is now slide 10 of the deck.
+
+### 4. Atlantic-index sensitivity (Adam's suggestion: AMO-style indices)
+- **Indices added:**
+  - North Atlantic 0–60N (basin mask, including the Gulf of Mexico and Caribbean)
+  - South Atlantic 0–60S
+  - Global 60S–60N (Trenberth & Shea 2006)
+- **Definitions:** the Enfield AMO can't be used, because it's detrended. Adam's North-minus-South version is closer to an interhemispheric gradient.
+- **Mask fixes found by plotting:** the Great Lakes, the Chilean Pacific coast, and the Gulf of Tehuantepec had been included.
+- **Mask check:** detrended North Atlantic ASO correlates 0.88 with PSL's AMO.
+- **Results** (`outputs/atlantic_index_variants_rebuilt.md`, deck slides 11 and 15):
+  - Pacific total share is 30–31% for all 8 indices; the direct share is 10–34%.
+  - Atlantic share ranges from 52% to 127% and is very uncertain (bootstrap 5–95% e.g. 25–251%).
+  - **MDR − S. Atl 0–60S is the cleanest index:**
+    - corr with RN34 is −0.05
+    - β is 0.75 vs 0.78 across periods
+    - out-of-sample forward/reverse is 104% / 102%
+    - shares are ~91% Atlantic / 29% Pacific
+  - North Atlantic 0–60N indices fail the forward test: β ≈ 0 before 1980, even for 0–30N alone, so the subpolar region isn't the cause.
+
+### 5. Detrending check (one-off; not in the pipeline)
+Adam asked whether the indices are detrended before the regressions, to avoid double counting.
+
+**Answer:** yes, effectively. The GLM includes a linear time term, which is equivalent to detrending. Fitting on explicitly detrended predictors with the time term gives identical coefficients.
+
+Comparison (ACE, 1980–2025; β Atlantic / Pacific per K, then shares of the observed trend):
+
+| Approach | MDR − trop: β | shares | MDR − S. Atl 0–60S: β | shares |
+|---|---|---|---|---|
+| Pipeline: raw predictors + time term | 1.06 / −0.13 | 98% / 13% | 0.78 / −0.29 | 91% / 29% |
+| Detrended predictors + time term | 1.06 / −0.13 | 98% / 13% | 0.78 / −0.29 | 91% / 29% |
+| Detrended predictors, no time term | 1.08 / −0.12 | 99% / 12% | 0.78 / −0.28 | 91% / 28% |
+| OLS on detrended ln(ACE) | 1.17 / −0.17 | 108% / 17% | 0.76 / −0.35 | 89% / 35% |
+| 11-yr high-pass filter, OLS | 1.36 / −0.15 | 125% / 15% | 0.84 / −0.35 | 98% / 35% |
+| First differences, OLS | 1.20 / −0.16 | 111% / 16% | 0.67 / −0.32 | 78% / 32% |
+| No detrending at all | 1.02 / −0.13 | 94% / 14% | 0.73 / −0.28 | 85% / 29% |
+
+**Takeaways:**
+- Trends have little influence on the fitted β.
+- Removing low-frequency variability makes the baseline Atlantic β *larger*, not smaller.
+- The conclusions hold under every version of detrending.
+
+**Possible follow-up:** add a high-pass/differenced option to the pipeline.
+
+### Other
+- **Deck:** `outputs/Atlantic_TC_attribution_AGU_rebuilt.pptx` (17 slides) is generated by `uv run tcattr deck`. It's for Adam's own use, not a talk, so its length doesn't matter. The Villarini et al. (2010) citation was changed from *J. Climate* to *Mon. Wea. Rev.*, which is still to be confirmed.
+- **Git:** first commit `6d41b95` on `main`. There is no remote yet; a GitHub backup is optional.
+
+### Open next steps
+1. Aerosol/GHG/internal split of RSST using CMIP6 DAMIP single-forcing runs, with a CESM2 single-forcing ensemble check (see CLAUDE.md). Consider using MDR − S. Atl 0–60S alongside the baseline index.
+2. Optional: a high-pass/differenced sensitivity option in the pipeline.
