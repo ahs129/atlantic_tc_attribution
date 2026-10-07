@@ -1,0 +1,73 @@
+"""Sensitivity of the attribution to the Atlantic index: Atlantic region x reference region.
+
+RN34 (Nino3.4 - 20S-20N mean) is held fixed throughout.
+"""
+import itertools
+
+import numpy as np
+import pandas as pd
+
+from . import model as m
+from .data import load
+from .oos import EARLY, LATE
+
+ATL = {"mdr": "MDR (10-20N)", "natl": "N. Atlantic (0-60N)"}
+REF = {"trop": "tropical mean (20S-20N)", "glob60": "global mean (60S-60N)",
+       "satl": "S. Atlantic (0-20S)", "satl60": "S. Atlantic (0-60S)"}
+
+
+def grid(source="rebuilt", nb=1000, y0=1980):
+    sst, tc, _ = load(source)
+    rows = []
+    for atl, ref in itertools.product(ATL, REF):
+        d = m.build(sst, tc, atl=atl, ref=ref)
+        dp = m.period(d, y0)
+        t = dp.year.values
+        a = m.attribute(dp, "ACE")
+        md = m.mediation(dp)
+        row = dict(atl=atl, ref=ref,
+                   b_rsst=a.beta[0], se_rsst=a.fit.bse[1], b_rn34=a.beta[1], se_rn34=a.fit.bse[2],
+                   b_rn34_alone=m.single_predictor_beta(dp, "ACE", "RN34"),
+                   trend_rsst=10 * a.trend[0], sd_rsst=m.detrend(dp.RSST.values, t).std(),
+                   corr_detr=np.corrcoef(m.detrend(dp.RSST.values, t),
+                                         m.detrend(dp.RN34.values, t))[0, 1],
+                   gamma=md["gamma"], ace_rsst=a.share[0], ace_rn34=a.share[1],
+                   ace_pac_total=md["pacific_share_total"],
+                   r2_dev=1 - a.fit.deviance / a.fit.null_deviance)
+        for k in ("HU", "MH", "TS"):
+            s = m.attribute(dp, k).share
+            row[f"{k.lower()}_rsst"], row[f"{k.lower()}_rn34"] = s
+        if nb:
+            c, ob = m.bootstrap(dp, "ACE", nb=nb)
+            row["ace_rsst_ci"] = np.percentile(c[:, 0] / ob, [5, 95])
+            row["p_rn34_pos"] = np.mean(c[:, 1] > 0)
+        early, late = m.period(d, *EARLY), m.period(d, *LATE)
+        for lab, (fit, pred) in (("fwd", (early, late)), ("rev", (late, early))):
+            o = m.out_of_sample(fit, pred, "ACE", nb=0)
+            row[f"oos_{lab}"] = o["predicted"] / o["observed"]
+            row[f"oos_{lab}_b"] = o["beta_fit"]
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def format_table(g, source):
+    p = lambda x: f"{100 * x:.0f}%"
+    L = [f"# Atlantic-index sensitivity ({source} data, ASO, 1980-2025)", "",
+         "RN34 = Nino3.4 - 20S-20N mean throughout. Shares are fractions of the observed "
+         "ln(ACE) trend. 'Pac. total' adds the RN34 -> RSST pathway (mediation). OOS = predicted/"
+         "observed ACE trend when fitting on 1950-79 and predicting 1980-2025 (fwd) or the "
+         "reverse (rev).", "",
+         "| Atlantic region | Reference | β RSST | β RN34 (alone) | RSST trend K/dec | "
+         "detr. corr w/ RN34 | ACE: Atl. | ACE: Pac. | Pac. total | HU Atl./Pac. | "
+         "MH Atl./Pac. | TS Atl./Pac. | OOS fwd | OOS rev |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for _, r in g.iterrows():
+        ci = (f" [{p(r.ace_rsst_ci[0])}, {p(r.ace_rsst_ci[1])}]" if "ace_rsst_ci" in r
+              and isinstance(r.ace_rsst_ci, np.ndarray) else "")
+        L.append(f"| {ATL[r.atl]} | {REF[r.ref]} | {r.b_rsst:.2f} ± {r.se_rsst:.2f} | "
+                 f"{r.b_rn34:.2f} ({r.b_rn34_alone:.2f}) | {r.trend_rsst:+.3f} | "
+                 f"{r.corr_detr:+.2f} | {p(r.ace_rsst)}{ci} | {p(r.ace_rn34)} | "
+                 f"{p(r.ace_pac_total)} | {p(r.hu_rsst)}/{p(r.hu_rn34)} | "
+                 f"{p(r.mh_rsst)}/{p(r.mh_rn34)} | {p(r.ts_rsst)}/{p(r.ts_rn34)} | "
+                 f"{p(r.oos_fwd)} | {p(r.oos_rev)} |")
+    return "\n".join(L)

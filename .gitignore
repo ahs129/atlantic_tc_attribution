@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# raw downloads are re-creatable with `uv run tcattr fetch` (checksums in data/processed/manifest.json)
+data/raw/
+~$*
