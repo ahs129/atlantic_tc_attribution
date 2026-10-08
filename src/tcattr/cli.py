@@ -1,4 +1,4 @@
-"""Command line entry point: `uv run tcattr {fetch,report,oos,indices,figure,deck,all}`."""
+"""Command line entry point: `uv run tcattr {fetch,report,oos,indices,forced,figure,deck,all}`."""
 import argparse
 
 from .config import OUTPUTS
@@ -13,6 +13,10 @@ def main(argv=None):
         s = sub.add_parser(name)
         s.add_argument("--source", choices=["rebuilt", "legacy"], default="rebuilt")
         s.add_argument("--nboot", type=int, default=2000)
+    fo = sub.add_parser("forced", help="forced/internal split of RSST using CMIP6 single-forcing runs")
+    fo.add_argument("--model", default="CanESM5")
+    fo.add_argument("--source", choices=["rebuilt"], default="rebuilt")
+    fo.add_argument("--nboot", type=int, default=1000)
     a = p.parse_args(argv)
 
     if a.cmd in ("fetch", "all"):
@@ -36,6 +40,16 @@ def main(argv=None):
         OUTPUTS.mkdir(exist_ok=True)
         (OUTPUTS / f"atlantic_index_variants_{a.source}.md").write_text(txt + "\n")
         print(txt)
+    if a.cmd == "forced":
+        from . import cmip6, forced
+        from .data import load
+        res = forced.run_all(a.model, a.source, nb=a.nboot)
+        txt = forced.format_report(res, a.model)
+        OUTPUTS.mkdir(exist_ok=True)
+        (OUTPUTS / f"forced_split_{a.model}.md").write_text(txt + "\n")
+        print(txt)
+        print(forced.figure(load(a.source)[0], cmip6.load_model(a.model),
+                            OUTPUTS / f"fig_forced_{a.model}.png", a.model))
     if a.cmd in ("deck", "all"):
         from .deck import build
         print(build(OUTPUTS / f"Atlantic_TC_attribution_AGU_{a.source}.pptx", a.source, a.nboot))

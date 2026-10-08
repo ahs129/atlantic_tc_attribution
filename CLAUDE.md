@@ -17,6 +17,7 @@ uv run tcattr report [--source legacy]    # key results -> outputs/key_results_<
 uv run tcattr figure                      # -> outputs/fig_attribution_<source>.png
 uv run tcattr oos                         # out-of-sample tests -> outputs/out_of_sample_<source>.md
 uv run tcattr indices                     # Atlantic-index grid -> outputs/atlantic_index_variants_<source>.md (rebuilt only)
+uv run tcattr forced --model CanESM5      # CMIP6 forced/internal split of RSST -> outputs/forced_split_<model>.md, fig_forced_<model>.png
 uv run tcattr deck                        # AGU talk -> outputs/Atlantic_TC_attribution_AGU_<source>.pptx (~90 s)
 uv run pytest                             # regression tests against the key results below
 ```
@@ -27,6 +28,7 @@ Modules:
 - `analysis` (all headline numbers)
 - `oos` (out-of-sample tests)
 - `indices` (grid of Atlantic region × reference region)
+- `cmip6` (DAMIP runs from Pangeo/ESGF -> regional SST tables in `data/processed/cmip6/`), `forced` (scaling regression, perfect-model test, unscaled trends)
 - `deck` (python-pptx talk with native charts and tables; every number is computed live)
 - `figure`, `cli`
 
@@ -113,7 +115,14 @@ The grid is Atlantic region {MDR, N. Atlantic 0–60N} × reference {20S–20N, 
 
 ## Next steps
 1. ~~Out-of-sample test~~ (done, see above).
-2. **Aerosol split of RSST:**
+2. **Aerosol split of RSST — PAUSED (2026-10-07) after the first model:**
+   - Availability survey: `outputs/cmip6_damip_availability.md`. Only CanESM5, GISS-E2-1-G and MIROC6 have every single-forcing run through 2025; ~9 more reach 2020.
+   - CanESM5 done (p1 physics; 10 members to 2025, 15–25 to 2020). Model `ts` uses ocean cells only (land fraction < 50%) and is floored at −1.8 °C under sea ice.
+   - **The scaling regression (TLS) fails for CanESM5:** factors are implausible and the perfect-model test fails, because the forced RSST signals (0.01–0.04 K/decade) are small next to internal trend spread (~0.04) and similar in shape.
+   - **Unscaled CanESM5 trends, 1980–2025:** aerosol ≈ +0.04 K/decade for both indices (≈ 31% / 26% of observed RSST). All forcings: +0.057 for MDR − trop (44% of observed; obs above the 95th percentile of members) vs +0.140 for MDR − S. Atl. 0–60S (85%).
+   - The model's forced response lacks the observed 1960s–80s RSST dip and recovery.
+   - Options when resuming: (1) unscaled responses across models, with model spread as uncertainty; (2) a better-posed scaling (absolute regional SSTs, 2 signals, 5-yr means), kept only if it passes the perfect-model test. Then MIROC6 next.
+   - Original plan:
    - Compute the same RSST index from CMIP6 DAMIP ensemble means (hist-aer, hist-GHG, hist-nat, extended to 2025 with the ssp245-aer/GHG/nat runs). Use Amon `ts` masked with `sftlf` on the regular atmosphere grid, to avoid native ocean grids.
    - Regress the observed RSST on the three forced series over 1950–2025 to get scaling factors. The aerosol share of the post-1980 RSST trend is the aerosol scaling factor × the hist-aer trend.
    - Check against the CESM2 single-forcing large ensemble, which also gives internal spread.

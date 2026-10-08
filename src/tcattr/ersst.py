@@ -60,6 +60,7 @@ def seasonal_table(sst, regions=REGIONS, seasons=SEASONS):
     for name, reg in regions.items():
         ts = box_mean(sst, reg).to_series()
         for sname, months in seasons.items():
-            sel = ts[ts.index.month.isin(months)]
-            cols[f"{name}_{sname}"] = sel.groupby(sel.index.year).mean()
+            # np.asarray: model calendars give a CFTimeIndex, whose .month/.year are ndarrays
+            sel = ts[np.isin(np.asarray(ts.index.month), months)]
+            cols[f"{name}_{sname}"] = sel.groupby(np.asarray(sel.index.year)).mean()
     return pd.DataFrame(cols).rename_axis("year").reset_index()
