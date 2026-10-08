@@ -5,8 +5,8 @@ import json
 import requests
 
 from . import ersst, hadisst, hurdat, roni
-from .config import (ERSST_LAT_BAND, HURDAT2_FILE, HURDAT2_URL, PROCESSED, RAW, RONI_URL,
-                     YEARS)
+from .config import (COBE2_OPENDAP, ERSST_LAT_BAND, HURDAT2_FILE, HURDAT2_URL, PROCESSED, RAW,
+                     RONI_URL, YEARS)
 
 
 def _download(url, dest, force=False):
@@ -53,6 +53,18 @@ def fetch_all(force=False):
     hadisst.seasonal_table(hpath_sub).to_csv(PROCESSED / "hadisst_seasonal.csv", index=False,
                                              float_format="%.4f")
     manifest["hadisst"] = {"url": hadisst.URL, "sha256": _sha256(gz)}
+
+    # COBE-SST2 (JMA; via PSL, same layout as ERSST). It allows SST down to -3 C under ice;
+    # floor at -1.8 C to match ERSST/HadISST.
+    cpath = RAW / f"cobe2_lat{ERSST_LAT_BAND[1]}.nc"
+    if force or not cpath.exists():
+        c = ersst.fetch_subset(YEARS, url=COBE2_OPENDAP)
+        c.where(c.isnull() | (c >= -1.8), -1.8).to_netcdf(cpath)
+    cobe = xr.open_dataarray(cpath)
+    ersst.seasonal_table(cobe).to_csv(PROCESSED / "cobe2_seasonal.csv", index=False,
+                                      float_format="%.4f")
+    manifest["cobe2"] = {"url": COBE2_OPENDAP, "subset": manifest["ersst5"]["subset"],
+                         "last_month": str(cobe.time.values[-1])[:7]}
 
     (PROCESSED / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest

@@ -15,5 +15,10 @@
   "hadisst": {
     "url": "https://www.metoffice.gov.uk/hadobs/hadisst/data/HadISST_sst.nc.gz",
     "sha256": "d85bbb4401c4e352b56af2334f836d6d866fae4ace8b3e41866f507d55a45fce"
+  },
+  "cobe2": {
+    "url": "https://psl.noaa.gov/thredds/dodsC/Datasets/COBE2/sst.mon.mean.nc",
+    "subset": "lat 62S-62N",
+    "last_month": "2025-12"
   }
 }

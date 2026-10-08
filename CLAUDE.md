@@ -13,7 +13,7 @@ The first pass (Cowork sandbox, offline) has been rebuilt as a reproducible `uv`
 ## How to run
 ```
 uv run tcattr fetch                       # download HURDAT2, ERSSTv5 (OPeNDAP subset), CPC RONI -> data/processed
-uv run tcattr report [--source legacy|hadisst]  # key results -> outputs/key_results_<source>.md
+uv run tcattr report [--source legacy|hadisst|cobe]  # key results -> outputs/key_results_<source>.md
 uv run tcattr figure                      # -> outputs/fig_attribution_<source>.png
 uv run tcattr oos                         # out-of-sample tests -> outputs/out_of_sample_<source>.md
 uv run tcattr indices                     # Atlantic-index grid -> outputs/atlantic_index_variants_<source>.md (rebuilt only)
@@ -44,6 +44,7 @@ Rebuild notes:
 - **ERSSTv5:** the OPeNDAP request is fetched in 5-year chunks, because one large request silently returned all zeros. The result matches the legacy table to 0.0006 K.
 - **RONI:** identical to the legacy table.
 - **HadISST1.1** (alternative SST; `--source hadisst`): the Met Office netCDF (`HadISST_sst.nc.gz`, academic use only) is subset to 62S–62N, 1950–2025 and built into `hadisst_seasonal.csv` with the same regions and code as ERSST. Sea-ice flags (−1000) are set to −1.8 °C. TC and RONI tables are shared with the rebuilt set.
+- **COBE-SST2** (alternative SST; `--source cobe`): JMA analysis served by PSL THREDDS (`Datasets/COBE2/sst.mon.mean.nc`), fetched with the ERSST code into `cobe2_seasonal.csv`; values below −1.8 °C (under ice) floored to −1.8.
 
 Table descriptions:
 - `atlantic_tc.csv`: annual ACE and TS/HU/MH counts, 1950–2025. The legacy version came from the CSU/HURDAT2 table on Wikipedia's ACE page; the rebuilt version comes from HURDAT2 directly.
@@ -114,12 +115,20 @@ The grid is Atlantic region {MDR, N. Atlantic 0–60N} × reference {20S–20N, 
 - **N. Atlantic (0–60N) indices fail the forward test.** β before 1980 is ≈ 0 (−0.10 to 0.45), even for 0–30N alone, so OOS fwd = 4–66%. Only the MDR box carries a stable interannual signal.
 - **The S. Atl. 0–20S reference gives the smallest β and OOS ≈ 36–53%.** It also has the largest variance, probably from Atlantic Niño/Benguela noise that attenuates β.
 
-## SST-dataset sensitivity: HadISST vs ERSSTv5 (ACE, 1980–2025)
-- **RN34 trend:** HadISST is weaker post-1980 (−0.110 vs −0.141 K/decade), because its tropical mean warms less (+0.094 vs +0.118). Over 1950–2025, HadISST is *more* La Niña-like (−0.065 vs −0.049).
-- **RSST trend:** nearly identical (+0.128 vs +0.130).
-- **Coefficients:** similar (β_RSST 1.01 vs 1.06; β_RN34 −0.16 vs −0.13; RN34 alone −0.31 vs −0.30).
-- **Shares (Atlantic / Pacific direct / Pacific total):** baseline 92% / 13% / 24% (ERSST 98% / 13% / 31%); MDR − S. Atl. 0–60S 89% / 24% / 24% (ERSST 91% / 29% / 30%). The Pacific total share is 24–25% for all 8 indices (ERSST 30–31%).
-- **Out of sample:** forward 100% (ERSST 85%), reverse 74% (77%); MDR − S. Atl. 0–60S 82% / 90% (104% / 102%).
+## SST-dataset sensitivity (ACE, 1980–2025)
+| | ERSSTv5 | HadISST1.1 | COBE-SST2 |
+|---|---|---|---|
+| RN34 trend 1980–2025 / 1950–2025 (K/decade) | −0.141 / −0.049 | −0.110 / −0.065 | −0.140 / −0.064 |
+| RSST trend 1980–2025 | +0.130 | +0.128 | +0.139 |
+| β RSST / β RN34 (RN34 alone) | 1.06 / −0.13 (−0.30) | 1.01 / −0.16 (−0.31) | 0.94 / −0.14 (−0.30) |
+| Baseline: Atlantic / Pacific direct / Pacific total | 98 / 13 / 31% | 92 / 13 / 24% | 93 / 14 / 31% |
+| MDR − S. Atl. 0–60S: Atlantic / Pacific | 91 / 29% | 89 / 24% | 104 / 27% |
+| Pacific total, all 8 indices | 30–31% | 24–25% | 30–31% |
+| Out of sample, baseline fwd / rev | 85 / 77% | 100 / 74% | 106 / 52% |
+| Out of sample, MDR − S. Atl. 0–60S fwd / rev | 104 / 102% | 82 / 90% | 113 / 71% |
+
+- HadISST is the outlier post-1980: its tropical mean warms less (+0.094 vs +0.118 ERSST, +0.130 COBE), shrinking the relative Niño3.4 trend. Over 1950–2025, HadISST and COBE are both more La Niña-like than ERSST.
+- The Atlantic side is robust across datasets. Whole-North-Atlantic indices fail the forward out-of-sample test in all three.
 
 ## Next steps
 1. ~~Out-of-sample test~~ (done, see above).

@@ -148,7 +148,18 @@ Adam recalled that HadISST has a stronger La Niña-like trend.
 
 - **Interpretation:** the dataset is a real source of uncertainty for the Pacific share (~24–31%). The Atlantic side is robust.
 
+### 6. COBE-SST2 as a third dataset (`--source cobe`)
+- **Post-1980, COBE matches ERSST, not HadISST:**
+  - RN34 trend −0.140 K/decade.
+  - Pacific total share 30–31% for all 8 indices.
+  - Baseline shares 93% / 14% / 31%.
+- **Over 1950–2025, COBE matches HadISST:** RN34 trend −0.064, more La Niña-like than ERSST's −0.049.
+- **So HadISST is the post-1980 outlier,** because its tropical mean warms less (+0.094 vs +0.118 ERSST, +0.130 COBE).
+- **Out of sample, the forward test passes for MDR indices in all datasets** (85–113%).
+  - The reverse hindcast is weaker with COBE: 52% (baseline) and 71% (0–60S).
+  - The whole-North-Atlantic indices still fail forward in all three datasets.
+- Three-dataset table in CLAUDE.md.
+
 ### Open next steps
-1. COBE-SST2 as a third SST dataset (in progress).
-2. Resume the aerosol split (unscaled multi-model and/or better-posed scaling; MIROC6 next).
-3. Optional: a high-pass/differenced sensitivity option in the pipeline.
+1. Resume the aerosol split (unscaled multi-model and/or better-posed scaling; MIROC6 next).
+2. Optional: a high-pass/differenced sensitivity option in the pipeline.

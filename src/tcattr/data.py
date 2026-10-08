@@ -1,13 +1,14 @@
 """Load the analysis tables.
 
 Sources: "rebuilt" (data/processed, ERSSTv5), "hadisst" (data/processed, HadISST1.1 in place of
-ERSSTv5; TC and RONI tables are the same), "legacy" (data/legacy, frozen first pass)."""
+ERSSTv5; TC and RONI tables are the same), "cobe" (same, with COBE-SST2), "legacy" (data/legacy, frozen first pass)."""
 import pandas as pd
 
 from .config import LEGACY, PROCESSED
 
-SOURCES = {"rebuilt": PROCESSED, "hadisst": PROCESSED, "legacy": LEGACY}
-SST_FILE = {"rebuilt": "ersst5_seasonal", "hadisst": "hadisst_seasonal", "legacy": "ersst5_seasonal"}
+SOURCES = {"rebuilt": PROCESSED, "hadisst": PROCESSED, "cobe": PROCESSED, "legacy": LEGACY}
+SST_FILE = {"rebuilt": "ersst5_seasonal", "hadisst": "hadisst_seasonal", "cobe": "cobe2_seasonal",
+            "legacy": "ersst5_seasonal"}
 
 
 def load(source="rebuilt"):

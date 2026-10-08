@@ -13,6 +13,7 @@ HURDAT2_FILE = "hurdat2-1851-2025-092326.txt"
 HURDAT2_URL = f"https://www.nhc.noaa.gov/data/hurdat/{HURDAT2_FILE}"
 ERSST_OPENDAP = "https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc"
 RONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
+COBE2_OPENDAP = "https://psl.noaa.gov/thredds/dodsC/Datasets/COBE2/sst.mon.mean.nc"
 
 YEARS = (1950, 2025)
 ERSST_LAT_BAND = (-62, 62)
