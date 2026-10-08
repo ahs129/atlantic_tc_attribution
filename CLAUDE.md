@@ -13,7 +13,7 @@ The first pass (Cowork sandbox, offline) has been rebuilt as a reproducible `uv`
 ## How to run
 ```
 uv run tcattr fetch                       # download HURDAT2, ERSSTv5 (OPeNDAP subset), CPC RONI -> data/processed
-uv run tcattr report [--source legacy]    # key results -> outputs/key_results_<source>.md
+uv run tcattr report [--source legacy|hadisst]  # key results -> outputs/key_results_<source>.md
 uv run tcattr figure                      # -> outputs/fig_attribution_<source>.png
 uv run tcattr oos                         # out-of-sample tests -> outputs/out_of_sample_<source>.md
 uv run tcattr indices                     # Atlantic-index grid -> outputs/atlantic_index_variants_<source>.md (rebuilt only)
@@ -43,6 +43,7 @@ Rebuild notes:
   - Before 1976, the values differ more, because the reanalysis now extends through 1975.
 - **ERSSTv5:** the OPeNDAP request is fetched in 5-year chunks, because one large request silently returned all zeros. The result matches the legacy table to 0.0006 K.
 - **RONI:** identical to the legacy table.
+- **HadISST1.1** (alternative SST; `--source hadisst`): the Met Office netCDF (`HadISST_sst.nc.gz`, academic use only) is subset to 62S–62N, 1950–2025 and built into `hadisst_seasonal.csv` with the same regions and code as ERSST. Sea-ice flags (−1000) are set to −1.8 °C. TC and RONI tables are shared with the rebuilt set.
 
 Table descriptions:
 - `atlantic_tc.csv`: annual ACE and TS/HU/MH counts, 1950–2025. The legacy version came from the CSU/HURDAT2 table on Wikipedia's ACE page; the rebuilt version comes from HURDAT2 directly.
@@ -112,6 +113,13 @@ The grid is Atlantic region {MDR, N. Atlantic 0–60N} × reference {20S–20N, 
 - **MDR-based indices are stable out of sample.** MDR − S. Atl. 0–60S is the cleanest: corr with RN34 is −0.05, β is 0.75 (1950–79) vs 0.78 (1980–2025), and OOS fwd/rev = 104%/102%. Its in-sample shares are 91% Atlantic / 29% Pacific.
 - **N. Atlantic (0–60N) indices fail the forward test.** β before 1980 is ≈ 0 (−0.10 to 0.45), even for 0–30N alone, so OOS fwd = 4–66%. Only the MDR box carries a stable interannual signal.
 - **The S. Atl. 0–20S reference gives the smallest β and OOS ≈ 36–53%.** It also has the largest variance, probably from Atlantic Niño/Benguela noise that attenuates β.
+
+## SST-dataset sensitivity: HadISST vs ERSSTv5 (ACE, 1980–2025)
+- **RN34 trend:** HadISST is weaker post-1980 (−0.110 vs −0.141 K/decade), because its tropical mean warms less (+0.094 vs +0.118). Over 1950–2025, HadISST is *more* La Niña-like (−0.065 vs −0.049).
+- **RSST trend:** nearly identical (+0.128 vs +0.130).
+- **Coefficients:** similar (β_RSST 1.01 vs 1.06; β_RN34 −0.16 vs −0.13; RN34 alone −0.31 vs −0.30).
+- **Shares (Atlantic / Pacific direct / Pacific total):** baseline 92% / 13% / 24% (ERSST 98% / 13% / 31%); MDR − S. Atl. 0–60S 89% / 24% / 24% (ERSST 91% / 29% / 30%). The Pacific total share is 24–25% for all 8 indices (ERSST 30–31%).
+- **Out of sample:** forward 100% (ERSST 85%), reverse 74% (77%); MDR − S. Atl. 0–60S 82% / 90% (104% / 102%).
 
 ## Next steps
 1. ~~Out-of-sample test~~ (done, see above).

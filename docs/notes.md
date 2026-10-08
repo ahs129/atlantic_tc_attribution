@@ -82,3 +82,73 @@ Comparison (ACE, 1980–2025; β Atlantic / Pacific per K, then shares of the ob
 ### Open next steps
 1. Aerosol/GHG/internal split of RSST using CMIP6 DAMIP single-forcing runs, with a CESM2 single-forcing ensemble check (see CLAUDE.md). Consider using MDR − S. Atl 0–60S alongside the baseline index.
 2. Optional: a high-pass/differenced sensitivity option in the pipeline.
+
+## 2026-10-07/08: aerosol split started (CanESM5), then SST-dataset sensitivity
+
+### 1. Plan for the aerosol split (agreed defaults)
+- **Indices:** run both the baseline and MDR − S. Atl. 0–60S.
+- **Scaling regression:** total least squares (TLS), with OLS alongside for comparison.
+- **Models:** require ≥3 members per experiment.
+- **CESM2 single-forcing ensemble:** last.
+- **Order:** Adam asked to do one model first and look before scaling up. He's fine with stopping the analysis at 2020 where the 2021–25 extensions are missing.
+
+### 2. CMIP6 availability survey
+`outputs/cmip6_damip_availability.md`.
+- **Where the data are:**
+  - Pangeo's cloud catalogs have the hist-* runs only.
+  - The ssp245-aer/GHG/nat extensions are only on ESGF. The DKRZ and ORNL indexes each list different subsets.
+- **Complete through 2025:** only CanESM5, GISS-E2-1-G and MIROC6.
+- **Complete through 2020:** about 9 more models.
+- **Note:** some groups end their hist-* runs in 2014 (GISS, CESM2, MPI).
+
+### 3. CanESM5 first look (now paused)
+- **Data:**
+  - p1 physics only; CanESM5's p1 and p2 variants shouldn't be mixed.
+  - 135 runs.
+  - ESGF sometimes returns 404 for OPeNDAP, so there's now an HTTP-download fallback.
+- **The scaling regression doesn't work for this model.**
+  - TLS factors are implausible (e.g. 4.2 / 8.3 / −3.9).
+  - The perfect-model test fails (factors from −110 to +170 on the baseline index).
+  - Cause: forced RSST signals are small (0.01–0.04 K/decade) next to the internal 46-year trend spread (~0.04), and they're similar in shape.
+- **Explanation given to Adam:** scaling uses observations to correct the *amplitude* of each forced response while trusting the model for its *shape*.
+- **Unscaled trends (1980–2025, K/decade):**
+
+  | | Observed | Aerosol | All forcings |
+  |---|---|---|---|
+  | MDR − trop | +0.130 | +0.040 | +0.057 |
+  | MDR − S. Atl. 0–60S | +0.164 | +0.042 | +0.140 |
+
+  So aerosols give about 26–31% of the RSST trend in this model. The model's forced response lacks the observed 1960s–80s dip and recovery.
+- **Unexplained gap:** on the 0–60S index, all-forcing (0.140) exceeds the sum of the three single forcings (0.095). This is possibly ozone, to be checked in other models.
+- **Status:** paused at Adam's request. Options when resuming are recorded in CLAUDE.md.
+
+### 4. Observations stopped at 2020 instead of 2025 (one-off check)
+
+| | ERSST 1980–2025 | ERSST 1980–2020 |
+|---|---|---|
+| ACE ln trend per decade | +0.140 | +0.162 |
+| Baseline shares: Atlantic / Pacific / Pacific total | 98% / 13% / 31% | 76% / 9% / 25% |
+| MDR − S. Atl. 0–60S shares: Atlantic / Pacific | 91% / 29% | 87% / 21% |
+
+The 2021–25 years matter: they add record MDR warmth and lengthen the La Niña-like trend.
+
+### 5. HadISST1.1 instead of ERSSTv5 (`--source hadisst`)
+Adam recalled that HadISST has a stronger La Niña-like trend.
+- **His recollection holds for 1950–2025:** RN34 −0.065 vs −0.049 K/decade.
+- **It's the reverse for 1980–2025:** −0.110 vs −0.141. HadISST's tropical mean warms less (+0.094 vs +0.118).
+- **RSST is nearly identical:** +0.128 vs +0.130.
+- **ACE, 1980–2025:**
+
+  | | ERSST | HadISST |
+  |---|---|---|
+  | Baseline shares: Atlantic / Pacific / Pacific total | 98% / 13% / 31% | 92% / 13% / 24% |
+  | Pacific total share, all 8 indices | 30–31% | 24–25% |
+  | Out-of-sample, baseline (forward / reverse) | 85% / 77% | 100% / 74% |
+  | Out-of-sample, MDR − S. Atl. 0–60S | 104% / 102% | 82% / 90% |
+
+- **Interpretation:** the dataset is a real source of uncertainty for the Pacific share (~24–31%). The Atlantic side is robust.
+
+### Open next steps
+1. COBE-SST2 as a third SST dataset (in progress).
+2. Resume the aerosol split (unscaled multi-model and/or better-posed scaling; MIROC6 next).
+3. Optional: a high-pass/differenced sensitivity option in the pipeline.

@@ -11,7 +11,7 @@ def main(argv=None):
     f.add_argument("--force", action="store_true", help="re-download even if cached")
     for name in ("report", "figure", "oos", "indices", "deck", "all"):
         s = sub.add_parser(name)
-        s.add_argument("--source", choices=["rebuilt", "legacy"], default="rebuilt")
+        s.add_argument("--source", choices=["rebuilt", "hadisst", "legacy"], default="rebuilt")
         s.add_argument("--nboot", type=int, default=2000)
     fo = sub.add_parser("forced", help="forced/internal split of RSST using CMIP6 single-forcing runs")
     fo.add_argument("--model", default="CanESM5")

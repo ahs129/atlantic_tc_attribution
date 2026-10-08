@@ -4,7 +4,7 @@ import json
 
 import requests
 
-from . import ersst, hurdat, roni
+from . import ersst, hadisst, hurdat, roni
 from .config import (ERSST_LAT_BAND, HURDAT2_FILE, HURDAT2_URL, PROCESSED, RAW, RONI_URL,
                      YEARS)
 
@@ -45,6 +45,14 @@ def fetch_all(force=False):
                                      float_format="%.4f")
     manifest["ersst5"] = {"url": ersst.ERSST_OPENDAP, "subset": f"lat {-ERSST_LAT_BAND[0]}S-{ERSST_LAT_BAND[1]}N",
                           "last_month": str(sst.time.values[-1])[:7]}
+
+    gz = _download(hadisst.URL, RAW / "HadISST_sst.nc.gz", force)
+    hpath_sub = RAW / f"hadisst_lat{ERSST_LAT_BAND[1]}.nc"
+    if force or not hpath_sub.exists():
+        hadisst.subset_from_gz(gz, hpath_sub)
+    hadisst.seasonal_table(hpath_sub).to_csv(PROCESSED / "hadisst_seasonal.csv", index=False,
+                                             float_format="%.4f")
+    manifest["hadisst"] = {"url": hadisst.URL, "sha256": _sha256(gz)}
 
     (PROCESSED / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest
