@@ -33,7 +33,7 @@ TC = dict(dk1=MSO_THEME_COLOR.TEXT_1, lt1=MSO_THEME_COLOR.BACKGROUND_1,
           dk2=MSO_THEME_COLOR.TEXT_2, lt2=MSO_THEME_COLOR.BACKGROUND_2,
           **{f"a{i}": getattr(MSO_THEME_COLOR, f"ACCENT_{i}") for i in range(1, 7)})
 GRID = RGBColor(0xE3, 0xE7, 0xEC)
-FOOTER = "Atlantic hurricane trend attribution  |  ERSSTv5 + HURDAT2"
+FOOTER = "Atlantic hurricane trend attribution  |  ERSSTv5 (+ HadISST, COBE-SST2) + HURDAT2"
 W, H = 13.333, 7.5
 
 
@@ -411,11 +411,37 @@ def pct(x):
     return f"{100 * x:.0f}%"
 
 
+SST_DATASETS = {"rebuilt": "ERSSTv5", "hadisst": "HadISST1.1", "cobe": "COBE-SST2"}
+
+
+def sst_dataset_summary(src):
+    """Headline numbers for one SST dataset (shares, coefficients, trends, out-of-sample)."""
+    sst, tc, _ = load(src)
+    t = sst.year.values
+    tr = lambda v, y0: 10 * m.slope(np.asarray(v)[t >= y0], t[t >= y0])
+    R = key_results(src, nboot=0)
+    G = indices.grid(src, nb=0)
+    O = oos.run(src, nb=0, metrics=("ACE",), refs=("trop", "satl60"))
+    ratio = lambda k: O[k]["predicted"] / O[k]["observed"]
+    sa = G[(G.atl == "mdr") & (G.ref == "satl60")].iloc[0]
+    return dict(
+        trends80={k: tr(v, 1980) for k, v in {
+            "n34": sst.n34_ASO, "trop": sst.trop20_ASO, "rn34": sst.n34_ASO - sst.trop20_ASO,
+            "mdr": sst.mdr_ASO, "rsst": sst.mdr_ASO - sst.trop20_ASO}.items()},
+        rn34_50=tr(sst.n34_ASO - sst.trop20_ASO, 1950),
+        beta=R["ACE"]["beta"], beta_rn34_alone=R["beta_RN34_alone"], share=R["ACE"]["share"],
+        pac_total=R["mediation"]["pacific_share_total"],
+        sa60=(sa.ace_rsst, sa.ace_rn34), pac_range=(G.ace_pac_total.min(), G.ace_pac_total.max()),
+        oos_base=(ratio(("trop", "early->late", "ACE")), ratio(("trop", "late->early", "ACE"))),
+        oos_sa60=(ratio(("satl60", "early->late", "ACE")), ratio(("satl60", "late->early", "ACE"))))
+
+
 # ----------------------------------------------------------------------------- slides
 def build(path, source="rebuilt", nboot=2000):
     R = key_results(source, nboot=nboot)
     O = oos.run(source, nb=nboot)
     G = indices.grid(source, nb=0) if source == "rebuilt" else None  # new regions: rebuilt only
+    D = ({k: sst_dataset_summary(k) for k in SST_DATASETS} if source == "rebuilt" else None)
     sst, tc, _ = load(source)
     d80 = m.period(m.build(sst, tc))
     prs, L = new_presentation()
@@ -438,7 +464,7 @@ def build(path, source="rebuilt", nboot=2000):
               "and how much with the trend toward a more La Niña-like equatorial Pacific? It also "
               "asks whether the year-to-year sensitivities we use can predict trends out of sample.")
     s.placeholders[1].text = ("Statistical attribution with relative SST indices, tested out of "
-                              "sample  ·  Columbia University")
+                              "sample and across three SST datasets\nColumbia University")
 
     # 2 Motivation ---------------------------------------------------------------------------
     s = slide("content", "Two candidate drivers trend in the same direction",
@@ -930,6 +956,82 @@ def build(path, source="rebuilt", nboot=2000):
             text(s, 9.05, y + 0.15, 3.5, 0.75, [[(h, dict(bold=True, size=17, color=col))]])
             text(s, 9.05, y + 0.9, 3.5, 1.3, body, size=14)
 
+    # 12c SST datasets: predictor trends -----------------------------------------------------
+    if D is not None:
+        dn = list(SST_DATASETS.values())
+        e, h, c = (D[k] for k in SST_DATASETS)
+        s = slide("content", "SST datasets disagree on the post-1980 Pacific trend",
+                  "Linear Aug–Oct trends over 1980–2025 for the raw and relative indices in three SST "
+                  "analyses. The Atlantic indices agree closely. The relative Niño3.4 trend, which is "
+                  "what our Pacific predictor uses, is weaker in HadISST: about "
+                  f"{f3(h['trends80']['rn34'])} K per decade versus {f3(e['trends80']['rn34'])} in ERSSTv5 "
+                  f"and {f3(c['trends80']['rn34'])} in COBE-SST2. Niño3.4 itself trends similarly in all "
+                  "three; the difference comes from HadISST's slower tropical-mean warming. Over the "
+                  "longer 1950–2025 period it is the other way round: HadISST and COBE are both more "
+                  "La Niña-like than ERSST, which is the commonly cited difference.")
+        cats = ["Niño3.4", "Tropical mean", "RN34 = Niño3.4 − trop.", "MDR", "RSST = MDR − trop."]
+        keys = ["n34", "trop", "rn34", "mdr", "rsst"]
+        ser = [(name, [D[k]["trends80"][kk] for kk in keys], col)
+               for (k, name), col in zip(SST_DATASETS.items(), ("dk2", "a4", "a6"))]
+        bar_chart(s, 0.6, 1.4, 7.9, 5.2, cats, ser, "Trend 1980–2025 (K/decade)", fmt="0.00",
+                  name="SST dataset trend chart")
+        dl = s.shapes[-1].chart.plots[0].data_labels
+        dl.position = XL_LABEL_POSITION.OUTSIDE_END
+        dl.number_format, dl.number_format_is_linked = '+0.00;"−"0.00', False
+        dl.font.size = Pt(9)
+        _color(dl.font.color, "dk1")
+        calls = [("1980–2025",
+                  [("RN34 trend: ", {}), (f"{f3(e['trends80']['rn34'])} / {f3(h['trends80']['rn34'])} / "
+                                          f"{f3(c['trends80']['rn34'])}", dict(bold=True)),
+                   (" K/decade (ERSST / HadISST / COBE). HadISST's tropical mean warms "
+                    f"{f3(h['trends80']['trop'])} vs {f3(e['trends80']['trop'])} and "
+                    f"{f3(c['trends80']['trop'])}.", {})], "dk2"),
+                 ("1950–2025",
+                  [("RN34 trend: ", {}), (f"{f3(e['rn34_50'])} / {f3(h['rn34_50'])} / {f3(c['rn34_50'])}",
+                                          dict(bold=True)),
+                   (" K/decade. Over the longer period HadISST and COBE are the more La Niña-like.", {})],
+                  "dk2")]
+        for i, (hd, runs, col) in enumerate(calls):
+            y = 1.5 + i * 2.6
+            card(s, 8.85, y, 3.85, 2.35, name=f"SST trend callout {i + 1}")
+            text(s, 9.05, y + 0.15, 3.5, 0.5, [[(hd, dict(bold=True, size=18, color=col))]])
+            text(s, 9.05, y + 0.7, 3.5, 1.6, [runs], size=14)
+
+        # 12d SST datasets: attribution results ------------------------------------------------
+        lo = min(d["pac_range"][0] for d in D.values()); hi = max(d["pac_range"][1] for d in D.values())
+        s = slide("content", f"The Atlantic share is robust; the Pacific share is {100 * lo:.0f}–{pct(hi)}",
+                  "The full attribution repeated with each SST analysis; hurricane data are the same. "
+                  "The coefficients barely change: the Pacific predictor's total effect is −0.30 to "
+                  "−0.31 per K in all three. The Atlantic share stays near 90–100%. The total Pacific "
+                  f"share, which is the same for every Atlantic index, is {pct(lo)} to {pct(hi)}: about "
+                  "30 percent with ERSST and COBE, about 24 percent with HadISST because of its weaker "
+                  "post-1980 relative Niño3.4 trend. Out of sample, the forward test passes for the "
+                  "MDR-based indices in all three datasets; COBE's reverse hindcast is weaker.")
+        P = lambda x: f"{100 * x:.0f}%"
+        rows = [["", *dn]]
+        rows.append(["RN34 trend, 1980–2025 (K/decade)", *[f3(D[k]["trends80"]["rn34"]) for k in SST_DATASETS]])
+        rows.append(["RSST trend, 1980–2025 (K/decade)", *[f3(D[k]["trends80"]["rsst"]) for k in SST_DATASETS]])
+        rows.append(["β RSST / β RN34 (RN34 alone), per K",
+                     *[f"{f2(D[k]['beta'][0])} / {f2(D[k]['beta'][1])} ({f2(D[k]['beta_rn34_alone'])})"
+                       for k in SST_DATASETS]])
+        rows.append(["Baseline: Atlantic / Pacific direct / total",
+                     *[f"{P(D[k]['share'][0])} / {P(D[k]['share'][1])} / {P(D[k]['pac_total'])}"
+                       for k in SST_DATASETS]])
+        rows.append(["MDR − S. Atl. 0–60°S: Atlantic / Pacific",
+                     *[f"{P(D[k]['sa60'][0])} / {P(D[k]['sa60'][1])}" for k in SST_DATASETS]])
+        rows.append(["Pacific total, all 8 Atlantic indices",
+                     *[f"{100 * D[k]['pac_range'][0]:.0f}–{P(D[k]['pac_range'][1])}" for k in SST_DATASETS]])
+        rows.append(["Out of sample, baseline: fwd / rev",
+                     *[f"{P(D[k]['oos_base'][0])} / {P(D[k]['oos_base'][1])}" for k in SST_DATASETS]])
+        rows.append(["Out of sample, MDR − S. Atl. 0–60°S: fwd / rev",
+                     *[f"{P(D[k]['oos_sa60'][0])} / {P(D[k]['oos_sa60'][1])}" for k in SST_DATASETS]])
+        table(s, 0.6, 1.4, 12.1, rows, [4.6, 2.5, 2.5, 2.5], size=15, row_h=0.52,
+              bold_rows=(4, 6), name="SST dataset table")
+        text(s, 0.6, 6.25, 12.1, 0.6,
+             "ACE, Aug–Oct, 1980–2025. Shares are fractions of the observed ln(ACE) trend; out-of-sample "
+             "= predicted / observed trend (fit 1950–79 → 1980–2025, and the reverse).",
+             size=13, color="a3", margin=0)
+
     # 13 Conclusions ----------------------------------------------------------------------
     s = slide("closing", "Conclusions",
               "Summary: the Atlantic relative warming is the leading statistical driver, and its "
@@ -942,12 +1044,16 @@ def build(path, source="rebuilt", nboot=2000):
                else pct(R["mediation"]["pacific_share_total"]))
     concl = [f"Atlantic: {f2(ace['beta'][0])}/K × ({f3(tR)} K/decade) = {f3(ace['contrib_dec'][0])}, "
              f"vs {f3(ace['obs_dec'])} observed; the share depends on the index and is uncertain.",
-             f"Pacific: {pac_rng} of the ACE trend in total for every Atlantic index tested; the "
-             "direct share depends on the index's correlation with ENSO.",
+             (f"Pacific: about {100 * min(d['pac_range'][0] for d in D.values()):.0f}–"
+              f"{pct(max(d['pac_range'][1] for d in D.values()))} of the ACE trend in total, for every "
+              "Atlantic index and SST dataset (lowest with HadISST)." if D is not None else
+              f"Pacific: {pac_rng} of the ACE trend in total for every Atlantic index tested; the "
+              "direct share depends on the index's correlation with ENSO."),
              f"MDR-based sensitivities predict the trend out of sample "
              f"({pct(fwd['predicted'] / fwd['observed'])} forward for the baseline); "
              "whole-North-Atlantic indices do not.",
-             "The Pacific sensitivity is unstable before 1980; named-storm trends are not explained."]
+             "The Atlantic share is robust to the SST dataset; the Pacific sensitivity is unstable "
+             "before 1980; named-storm trends are not explained."]
     nexts = ["Split RSST into aerosol, GHG and internal parts with CMIP6 DAMIP single-forcing runs",
              "Check against the CESM2 single-forcing large ensemble for internal spread",
              "Pacific pacemaker experiments to separate the causal pathways"]
@@ -960,6 +1066,10 @@ def build(path, source="rebuilt", nboot=2000):
     # 14 References -----------------------------------------------------------------------
     s = slide("content", "Data and references", "Data sources and key references.")
     refs = ["Huang, B., et al. (2017). Extended Reconstructed SST v5 (ERSSTv5). J. Climate. Via NOAA PSL.",
+            "Rayner, N. A., et al. (2003). Global analyses of sea surface temperature, sea ice, and "
+            "night marine air temperature since the late nineteenth century (HadISST). J. Geophys. Res.",
+            "Hirahara, S., Ishii, M., & Fukuda, Y. (2014). Centennial-scale sea surface temperature "
+            "analysis and its uncertainty (COBE-SST2). J. Climate.",
             "Landsea, C., & Franklin, J. (2013). Atlantic hurricane database uncertainty and "
             "presentation of a new database format (HURDAT2). Mon. Wea. Rev.",
             "NOAA CPC (2026). Relative Oceanic Niño Index (RONI).",
@@ -971,7 +1081,7 @@ def build(path, source="rebuilt", nboot=2000):
             "tropical cyclones over the past 40 years. Science Advances.",
             "Sobel, A. H., et al. (2023). Near-term tropical cyclone risk and coupled Earth system "
             "model biases. PNAS, 120(33)."]
-    text(s, 0.6, 1.45, 12.1, 5.4, [[(r, dict(bullet=True))] for r in refs], size=15, space_after=8)
+    text(s, 0.6, 1.45, 12.1, 5.4, [[(r, dict(bullet=True))] for r in refs], size=14, space_after=6)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(path)
