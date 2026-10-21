@@ -16,13 +16,13 @@
 
 ## Abstract
 
-Atlantic tropical cyclone activity has risen since 1980. We attribute this trend to two sea surface temperature (SST) drivers, warming of the Main Development Region (MDR) relative to the tropical mean, and a trend toward a more La Niña-like equatorial Pacific. Sensitivities come from year-to-year covariability in quasi-Poisson regressions; each driver's contribution is its sensitivity times its trend. Over 1980–2025 the two drivers account for the observed accumulated cyclone energy (ACE) trend of 0.14 ln units per decade. Counting both its direct effect and its effect via the tropical-mean SST, the Pacific trend contributes about 30%; the value is the same for all eight Atlantic indices tested and is 24–31% across three SST datasets. Sensitivities fit on 1950–1979 predict 85% of the post-1980 trend for the baseline index and 104% for MDR minus the South Atlantic. In CanESM5, aerosol forcing explains about 30% of the relative Atlantic warming.
+Atlantic tropical cyclone activity has risen since 1980. We attribute this trend to two sea surface temperature (SST) drivers, warming of the Main Development Region (MDR) relative to the tropical mean, and a trend toward a more La Niña-like equatorial Pacific. Sensitivities come from year-to-year covariability in quasi-Poisson regressions; each driver's contribution is its sensitivity times its trend. Over 1980–2025 the two drivers account for the observed accumulated cyclone energy (ACE) trend of 0.14 ln units per decade. Counting both its direct effect and its effect via the tropical-mean SST, the Pacific trend contributes about 30%; the value is the same for all eight Atlantic indices tested and is 24–31% across three SST datasets. Sensitivities fit on 1950–1979 predict 85% of the post-1980 trend for the baseline index and 104% for MDR minus the South Atlantic.
 
 ---
 
 ## Plain Language Summary
 
-Since about 1980, Atlantic hurricane seasons have become more active. Two ocean changes may explain this. First, the part of the tropical Atlantic where most hurricanes form has warmed faster than the tropical oceans overall. Second, the eastern equatorial Pacific has warmed more slowly than the rest of the tropics, as in a weak, persistent La Niña. La Niña conditions are known to favor Atlantic hurricanes. We measured how strongly hurricane activity responds to each of these changes from one year to the next, and then asked how much of the long-term increase those responses explain. Together, the two changes account for the whole increase. The Pacific accounts for nearly a third of it and the Atlantic for most of the rest. The method works when tested on data it was not fitted to: relationships learned from 1950–1979 correctly predict most of the increase after 1980. A first look at one climate model suggests that the reduction of air pollution over North America and Europe explains roughly a quarter to a third of the faster Atlantic warming.
+Since about 1980, Atlantic hurricane seasons have become more active. Two ocean changes may explain this. First, the part of the tropical Atlantic where most hurricanes form has warmed faster than the tropical oceans overall. Second, the eastern equatorial Pacific has warmed more slowly than the rest of the tropics, as in a weak, persistent La Niña. La Niña conditions are known to favor Atlantic hurricanes. We measured how strongly hurricane activity responds to each of these changes from one year to the next, and then asked how much of the long-term increase those responses explain. Together, the two changes account for the whole increase. The Pacific accounts for nearly a third of it and the Atlantic for most of the rest. The method works when tested on data it was not fitted to: relationships learned from 1950–1979 correctly predict most of the increase after 1980.
 
 ---
 
@@ -32,7 +32,7 @@ Atlantic tropical cyclone (TC) activity, measured by accumulated cyclone energy 
 
 Theory and models indicate that what matters for Atlantic TCs is local SST *relative* to the tropical mean, not absolute SST. Relative SST controls potential intensity and vertical wind shear (Vecchi & Soden, 2007; Swanson, 2008; Vecchi et al., 2008; Ramsay & Sobel, 2011). The Pacific matters too. El Niño suppresses Atlantic activity through upper-level westerlies and increased shear (Gray, 1984). Since 1980 the observed equatorial Pacific has trended toward a La Niña-like state, a stronger zonal SST gradient. Most coupled models do not reproduce this trend (Seager et al., 2019), and Sobel et al. (2023) argued that the discrepancy matters for near-term TC risk. The Climate Prediction Center now expresses ENSO as a relative index (RONI; L'Heureux et al., 2024), which removes the tropical-mean warming that would otherwise contaminate trends in Niño3.4.
 
-Here we ask how much of the post-1980 Atlantic TC trend can be attributed to (a) relative Atlantic SST and (b) the relative Pacific trend. We use a simple statistical framework in which sensitivities come from interannual variability. The framework is checked out of sample, across Atlantic index definitions, and across three SST datasets. We then take a first step toward splitting the Atlantic contribution into forced and internal parts.
+Here we ask how much of the post-1980 Atlantic TC trend can be attributed to (a) relative Atlantic SST and (b) the relative Pacific trend. We use a simple statistical framework in which sensitivities come from interannual variability. The framework is checked out of sample, across Atlantic index definitions, and across three SST datasets.
 
 ## 2. Data and Methods
 
@@ -63,10 +63,6 @@ The two predictors are correlated, because both are referenced to the tropical m
 
 The central assumption is that interannual sensitivities also apply to multidecadal trends. To test it, we fit the sensitivities on 1950–1979 and multiply them by the 1980–2025 predictor trends ("forward"). We also do the reverse: fit on 1980–2025 and hindcast 1950–1979. Uncertainty comes from independent block bootstraps of each period.
 
-### 2.5 Forced response in a climate model
-
-We compute the same indices from CanESM5 (Swart et al., 2019) DAMIP single-forcing experiments (Gillett et al., 2016): hist-aer, hist-GHG and hist-nat, extended to 2025 with the corresponding ssp245 runs. We also use historical/ssp245 runs with all forcings. Indices are calculated from monthly `ts` over cells with land fraction below 50%, floored at −1.8 °C under sea ice. We use 10 members per experiment through 2025 and 15–25 through 2020.
-
 ## 3. Results
 
 ### 3.1 In-sample attribution, 1980–2025
@@ -93,19 +89,13 @@ The Pacific sensitivity is also period-dependent. β_P alone is −0.12 K⁻¹ f
 
 The Atlantic side of the attribution is consistent across datasets (Table 2). The 1980–2025 RSST trend is 0.128–0.139 K decade⁻¹, β_A is 0.94–1.06 K⁻¹, and both the baseline index and MDR − South Atlantic 0–60°S pass the forward test in all three datasets (82–113%). The Pacific side differs more. HadISST's tropical mean warms less after 1980 (+0.094 K decade⁻¹, vs. +0.118 for ERSSTv5 and +0.130 for COBE-SST2), which weakens its relative Niño3.4 trend to −0.110 K decade⁻¹. The total Pacific share is accordingly 24–25% with HadISST, compared with 30–31% with ERSSTv5 and COBE-SST2. Over 1950–2025 the ordering reverses: HadISST and COBE-SST2 are both more La Niña-like than ERSSTv5. The 1950–1979 hindcast is weakest with COBE-SST2 (52% for the baseline index).
 
-### 3.5 A first look at forced versus internal Atlantic warming
-
-Splitting the RSST contribution into its forced and internal parts requires climate models. In CanESM5, the unscaled ensemble-mean RSST trend over 1980–2025 is +0.057 K decade⁻¹ with all forcings, or 44% of the observed trend, for MDR − tropical mean (Figure 2). The observed trend lies above the 95th percentile of individual members. For MDR − South Atlantic 0–60°S the model gives +0.140 K decade⁻¹, or 85% of the observed trend. In both indices the aerosol-only response is about +0.04 K decade⁻¹, or 26–31% of the observed RSST trend. Multiplied by the observed sensitivities, this implies an aerosol contribution of about 23–30% of the observed ACE trend. The model's forced response does not reproduce the observed RSST minimum of the 1970s–1980s and the recovery that followed (Figure 2). In addition, the single-forcing responses for the 0–60°S index sum to less than the all-forcing response (0.095 vs. 0.140 K decade⁻¹).
-
-We also tried an optimal-fingerprint-style scaling (total least squares regression of the observed indices on the three forced responses). It did not give usable results for this model. The scaling factors were implausible, and a perfect-model test using all-forcing members as pseudo-observations failed. The reason is that the forced RSST signals (0.01–0.04 K decade⁻¹) are small compared with the spread of 46-year trends from internal variability (~0.04 K decade⁻¹), and they resemble one another in time. Relative SST indices remove much of the forced warming by design, which makes them hard targets for detection and attribution. We therefore treat the CanESM5 numbers as indicative only.
-
 ## 4. Discussion and Conclusions
 
 Statistically, the post-1980 increase in Atlantic ACE is fully accounted for by relative MDR warming together with a La Niña-like trend in the relative equatorial Pacific. Counting both direct and indirect paths, the Pacific trend accounts for about 30% (24–31% across datasets). The rest comes from Atlantic relative warming, which is poorly constrained in magnitude but robustly positive. The framework is not merely a fit to coincident trends. Interannual sensitivities from 1950–1979, a period with opposite-signed trends, predict most of the post-1980 increase, and with the MDR − South Atlantic 0–60°S index they predict all of it.
 
 The results bear on three issues. First, they support the relative-SST view of Atlantic TC activity, with a refinement: only the MDR shows a TC sensitivity that is stable across periods, whereas the basin-wide North Atlantic does not. Second, if the La Niña-like Pacific trend is forced but missing from models (Seager et al., 2019), or internal and therefore likely to reverse, about a third of the recent Atlantic increase depends on a feature that coupled models do not simulate (Sobel et al., 2023). Third, the Pacific sensitivity was weak before 1980, so the Pacific share rests on 46 years of data and is less certain than the Atlantic sensitivity.
 
-The framework has limitations. Attributions to statistical predictors are not causal. The indirect Pacific path assumes that the Pacific drives the RN34–RSST covariance, which pacemaker experiments could test. The HURDAT2 record contains inhomogeneities, which matter most for named-storm counts. The forced-response estimate comes from a single model and is unscaled. A multi-model DAMIP analysis, using model spread as the uncertainty and a scaling approach that passes perfect-model tests, is the next step. Even so, the present results suggest a simple decomposition of the post-1980 increase in Atlantic ACE: about a third comes from the Pacific, and most of the remainder from relative MDR warming, of which a fraction (perhaps a third) may be aerosol-forced.
+The framework has limitations. Attributions to statistical predictors are not causal. The indirect Pacific path assumes that the Pacific drives the RN34–RSST covariance, which pacemaker experiments could test. The HURDAT2 record contains inhomogeneities, which matter most for named-storm counts. Splitting the Atlantic contribution into its aerosol, greenhouse-gas, and internal parts requires climate-model experiments and is left for future work. Even so, the present results suggest a simple decomposition of the post-1980 increase in Atlantic ACE: about a third comes from the Pacific, and most of the remainder from relative MDR warming.
 
 ---
 
@@ -114,10 +104,6 @@ The framework has limitations. Attributions to statistical predictors are not ca
 ![Figure 1](../outputs/fig_attribution_rebuilt.png)
 
 **Figure 1.** (a) Atlantic ACE (bars), ASO MDR − tropical-mean SST (red), and Niño3.4 − tropical-mean SST (blue), 1980–2025, with linear trends (dashed). (b) Contributions of relative Atlantic SST and RN34 to the 1980–2025 ln(ACE) trend, compared with the observed trend, for MDR − tropical mean and MDR − South Atlantic (0–20°S). Whiskers are 5–95% block-bootstrap ranges. ERSSTv5.
-
-![Figure 2](../outputs/fig_forced_CanESM5.png)
-
-**Figure 2.** Observed (black; 5-yr running mean) and CanESM5 ASO relative SST anomalies relative to 1950–1979, for (top) MDR − tropical mean and (bottom) MDR − South Atlantic 0–60°S. Colored lines are unscaled ensemble means of the aerosol-only, GHG-only and natural-only experiments. The dashed line and shading are the all-forcing ensemble mean and its single-member 5–95% range. The right panels show 1980–2025 trends; whiskers are single-member 5–95% ranges.
 
 **Table 1.** ACE attribution, 1980–2025 (ERSSTv5, ASO), by Atlantic index. RN34 = Niño3.4 − 20°S–20°N throughout. "Pac. total" includes the path from RN34 to the Atlantic index. OOS = predicted/observed ACE trend, fitting on 1950–1979 and predicting 1980–2025 (fwd), or the reverse (rev).
 
@@ -149,11 +135,11 @@ The framework has limitations. Attributions to statistical predictors are not ca
 
 ## Open Research
 
-HURDAT2 is available from the NOAA National Hurricane Center (https://www.nhc.noaa.gov/data/hurdat/; file `hurdat2-1851-2025-092326.txt`). ERSSTv5 and COBE-SST2 were obtained from the NOAA PSL THREDDS server (https://psl.noaa.gov/data/gridded/). HadISST1.1 is available from the Met Office Hadley Centre (https://www.metoffice.gov.uk/hadobs/hadisst/). CPC RONI is available from the NOAA Climate Prediction Center. CMIP6 DAMIP and ScenarioMIP output for CanESM5 was obtained from ESGF and the Pangeo CMIP6 cloud catalog. The analysis code (`tcattr`), including source URLs and checksums of all inputs, is available at **[repository / Zenodo DOI to be added]**.
+HURDAT2 is available from the NOAA National Hurricane Center (https://www.nhc.noaa.gov/data/hurdat/; file `hurdat2-1851-2025-092326.txt`). ERSSTv5 and COBE-SST2 were obtained from the NOAA PSL THREDDS server (https://psl.noaa.gov/data/gridded/). HadISST1.1 is available from the Met Office Hadley Centre (https://www.metoffice.gov.uk/hadobs/hadisst/). CPC RONI is available from the NOAA Climate Prediction Center. The analysis code (`tcattr`), including source URLs and checksums of all inputs, is available at **[repository / Zenodo DOI to be added]**.
 
 ## Acknowledgments
 
-**[Funding and acknowledgments.]** We acknowledge the World Climate Research Programme, which coordinated CMIP6, and the CCCma modeling group for producing and making available the CanESM5 output.
+**[Funding and acknowledgments.]**
 
 ## References
 
@@ -162,8 +148,6 @@ Bell, G. D., Halpert, M. S., Schnell, R. C., Higgins, R. W., Lawrimore, J., Kous
 Booth, B. B. B., Dunstone, N. J., Halloran, P. R., Andrews, T., & Bellouin, N. (2012). Aerosols implicated as a prime driver of twentieth-century North Atlantic climate variability. *Nature, 484*, 228–232.
 
 Dunstone, N. J., Smith, D. M., Booth, B. B. B., Hermanson, L., & Eade, R. (2013). Anthropogenic aerosol forcing of Atlantic tropical storms. *Nature Geoscience, 6*, 534–539.
-
-Gillett, N. P., Shiogama, H., Funke, B., Hegerl, G., Knutti, R., Matthes, K., et al. (2016). The Detection and Attribution Model Intercomparison Project (DAMIP v1.0) contribution to CMIP6. *Geoscientific Model Development, 9*, 3685–3697.
 
 Goldenberg, S. B., Landsea, C. W., Mestas-Nuñez, A. M., & Gray, W. M. (2001). The recent increase in Atlantic hurricane activity: Causes and implications. *Science, 293*, 474–479.
 
@@ -192,8 +176,6 @@ Seager, R., Cane, M., Henderson, N., Lee, D.-E., Abernathey, R., & Zhang, H. (20
 Sobel, A. H., Lee, C.-Y., Bowen, S. G., Camargo, S. J., Cane, M. A., Clement, A., et al. (2023). Near-term tropical cyclone risk and coupled Earth system model biases. *Proceedings of the National Academy of Sciences, 120*(33), e2209631120.
 
 Swanson, K. L. (2008). Nonlocality of Atlantic tropical cyclone intensities. *Geochemistry, Geophysics, Geosystems, 9*, Q04V01.
-
-Swart, N. C., Cole, J. N. S., Kharin, V. V., Lazare, M., Scinocca, J. F., Gillett, N. P., et al. (2019). The Canadian Earth System Model version 5 (CanESM5.0.3). *Geoscientific Model Development, 12*, 4823–4873.
 
 Trenberth, K. E., & Shea, D. J. (2006). Atlantic hurricanes and natural variability in 2005. *Geophysical Research Letters, 33*, L12704.
 
