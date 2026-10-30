@@ -2,7 +2,7 @@
 
 **[Author list and affiliations]**
 
-*Draft for Geophysical Research Letters. Every number is produced by the `tcattr` pipeline in this repository (rebuilt data, ERSSTv5 unless stated otherwise).*
+*Preprint draft (arXiv). Every number is produced by the `tcattr` pipeline in this repository (rebuilt data, ERSSTv5 unless stated otherwise).*
 
 ---
 

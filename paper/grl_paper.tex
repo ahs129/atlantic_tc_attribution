@@ -1,4 +1,4 @@
-%% Geophysical Research Letters manuscript, AGU agujournal2019 class.
+%% Preprint (arXiv) in AGU agujournal2019 layout; journal header replaced below.
 %% Content mirrors grl_draft.md. Numbers come from the tcattr pipeline
 %% (rebuilt data, ERSSTv5 unless stated otherwise).
 %% Build: latexmk -pdf grl_paper.tex
@@ -14,7 +14,11 @@
 \linenumbers
 
 \draftfalse
-\journalname{Geophysical Research Letters}
+% Running header: "Preprint" instead of "manuscript submitted to <journal>"
+\makeatletter
+\def\@oddhead{\vbox to 0pt{\vss\centerline{\color{ltgray}\small Preprint}\vskip24pt}}
+\let\@evenhead\@oddhead
+\makeatother
 
 \newcommand{\Kdec}{K\,decade$^{-1}$}
 \newcommand{\perdec}{decade$^{-1}$}
