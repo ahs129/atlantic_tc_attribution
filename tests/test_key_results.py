@@ -85,6 +85,29 @@ def test_rebuilt_close_to_legacy(legacy, rebuilt):
     assert abs(rebuilt["mediation"]["pacific_share_total"] - 0.31) < 0.02
 
 
+def test_decomposition(legacy, rebuilt):
+    """Non-overlapping split: Atlantic net of Pacific + Pacific total + time term ~ observed."""
+    x = legacy["decomposition"]["trop"]
+    assert round(100 * x["pac_total"] / x["obs"]) == 31
+    total = (x["atl_indep"] + x["pac_total"] + x["resid"]) / x["obs"]
+    assert abs(total - 1) < 0.02
+    # identity: the split re-partitions the joint contributions
+    np.testing.assert_allclose(x["atl_indep"] + x["pac_total"], x["atl"] + x["pac_direct"])
+    r = {k: round(100 * v / rebuilt["decomposition"]["trop"]["obs"])
+         for k, v in rebuilt["decomposition"]["trop"].items() if k in ("atl_indep", "pac_total", "resid")}
+    assert r == dict(atl_indep=80, pac_total=31, resid=-11)
+    s = rebuilt["decomposition"]["satl60"]
+    assert [round(100 * s[k] / s["obs"]) for k in ("atl_indep", "pac_total")] == [90, 30]
+
+
+def test_alt_estimators_and_oos_pacific(rebuilt):
+    np.testing.assert_allclose(rebuilt["alt_betas"]["trop"]["gamma_glm"], [1.15, -0.19], atol=0.006)
+    np.testing.assert_allclose(rebuilt["alt_betas"]["trop"]["ols_log"], [1.17, -0.17], atol=0.006)
+    op = rebuilt["oos_pacific"]
+    assert round(op["beta_rn34_alone"], 2) == -0.12
+    assert round(100 * op["share_total"]) == 12
+
+
 def test_out_of_sample():
     """Fit 1950-79 -> predict 1980-2025, and the reverse (ACE, MDR - tropical mean)."""
     from tcattr import oos

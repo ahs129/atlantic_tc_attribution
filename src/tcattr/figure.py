@@ -12,7 +12,7 @@ from .data import load
 def make(path, source="rebuilt", nboot=2000):
     sst, tc, _ = load(source)
     d80 = m.period(m.build(sst, tc))
-    ds = m.period(m.build(sst, tc, ref="satl"))
+    ds = m.period(m.build(sst, tc, ref="satl60"))
     t = d80.year.values
 
     fig, ax = plt.subplots(1, 2, figsize=(13, 4.6), gridspec_kw={"width_ratios": [1.5, 1]})
@@ -30,23 +30,28 @@ def make(path, source="rebuilt", nboot=2000):
     a.set_title("Atlantic ACE and relative SST predictors (ASO, ERSSTv5)")
 
     a = ax[1]
-    for xs, (lab, dd) in zip((0, 4), [("MDR−trop. mean", d80), ("MDR−S. Atlantic", ds)]):
-        c, ob = m.bootstrap(dd, "ACE", nb=nboot)
-        att = m.attribute(dd, "ACE")
-        vals = [att.contrib[0], att.contrib[1], att.obs]
-        samples = [c[:, 0], c[:, 1], ob]
-        for i, (v, s, col) in enumerate(zip(vals, samples, "rbk")):
+    # Non-overlapping split: Atlantic net of the Pacific-related part of RSST, Pacific total
+    # (direct + via RSST), fitted time term; observed trend for comparison
+    cols = ["tab:red", "tab:blue", "0.6", "k"]
+    for xs, (lab, dd) in zip((0, 5), [("MDR − tropical mean", d80), ("MDR − S. Atlantic 0–60°S", ds)]):
+        x = m.decompose(dd)
+        cd, _ = m.bootstrap_decomposition(dd, nb=nboot)
+        _, ob = m.bootstrap(dd, "ACE", nb=nboot)
+        vals = [x["atl_indep"], x["pac_total"], x["resid"], x["obs"]]
+        samples = [cd[:, 0], cd[:, 1], cd[:, 3], ob]
+        for i, (v, s, col) in enumerate(zip(vals, samples, cols)):
             lo, hi = np.percentile(s, [5, 95])
-            a.bar(xs + i, 1000 * v, color=col, alpha=0.7)
+            a.bar(xs + i, 1000 * v, color=col, alpha=0.75)
             a.errorbar(xs + i, 1000 * v, yerr=[[1000 * (v - lo)], [1000 * (hi - v)]], color="k",
                        capsize=3)
-        a.text(xs + 1, -9, lab, ha="center", fontsize=9)
-    a.set_xticks([0, 1, 2, 4, 5, 6])
-    a.set_xticklabels(["Atl. rel.\nSST", "Pacific\n(RN34)", "Observed"] * 2, fontsize=8)
+        a.text(xs + 1.5, -21, lab, ha="center", fontsize=9)
+    a.set_xticks([0, 1, 2, 3, 5, 6, 7, 8])
+    a.set_xticklabels(["Atlantic\n(net)", "Pacific\n(total)", "Time\nterm", "Obs."] * 2,
+                      fontsize=8)
     a.axhline(0, color="k", lw=0.5)
     a.set_ylabel("Trend in ln(ACE), % per decade")
-    a.set_title("Attributed vs. observed ACE trend, 1980–2025\n(5–95% block bootstrap)")
-    a.set_ylim(-12, 32)
+    a.set_title("Decomposition of the ACE trend, 1980–2025\n(5–95% block bootstrap)")
+    a.set_ylim(-24, 36)
     plt.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(path, dpi=150)

@@ -85,14 +85,60 @@ def single_predictor_beta(d, resp, pred):
 def mediation(d, resp="ACE"):
     """Detrended OLS of RSST on RN34 (gamma); the part of the RSST trend implied by the RN34
     trend (gamma * RN34 trend) is credited to the Pacific."""
+    x = decompose(d, resp)
+    return dict(gamma=x["gamma"], frac_rsst_via_pacific=x["frac_rsst_via_pacific"],
+                pacific_share_total=x["pac_total"] / x["obs"])
+
+
+def decompose(d, resp="ACE"):
+    """Non-overlapping split of the ln(resp) trend (per yr):
+
+        atl_indep = beta_A * (RSST trend - gamma * RN34 trend)   Atlantic, net of the Pacific
+        pac_total = (beta_P + beta_A * gamma) * RN34 trend       Pacific, direct + via RSST
+        resid     = delta                                        fitted linear time term
+
+    atl_indep + pac_total = beta_A * RSST trend + beta_P * RN34 trend, and adding the time term
+    approximately recovers the observed (Poisson-on-year) trend `obs`.
+    """
     t = d.year.values.astype(float)
     a = attribute(d, resp)
     gamma = sm.OLS(detrend(d.RSST.values, t),
                    sm.add_constant(detrend(d.RN34.values, t))).fit().params[1]
     rsst_via_pac = gamma * a.trend[1]
-    pac_total = a.contrib[1] + a.beta[0] * rsst_via_pac
-    return dict(gamma=gamma, frac_rsst_via_pacific=rsst_via_pac / a.trend[0],
-                pacific_share_total=pac_total / a.obs)
+    return dict(obs=a.obs, atl=a.contrib[0], pac_direct=a.contrib[1], gamma=gamma,
+                frac_rsst_via_pacific=rsst_via_pac / a.trend[0],
+                atl_indep=a.beta[0] * (a.trend[0] - rsst_via_pac),
+                pac_total=a.contrib[1] + a.beta[0] * rsst_via_pac,
+                resid=a.fit.params[3])
+
+
+DECOMP_KEYS = ("atl_indep", "pac_total", "pac_direct", "resid")
+
+
+def bootstrap_decomposition(d, resp="ACE", nb=2000, L=5, seed=0):
+    """Moving-block bootstrap of `decompose`. Returns (nb x 4) components in DECOMP_KEYS order
+    and the (nb,) observed trends, all per yr."""
+    rng = np.random.default_rng(seed)
+    comp, obs = [], []
+    for _ in range(nb):
+        try:
+            x = decompose(d.iloc[block_indices(rng, len(d), L)], resp)
+        except (np.linalg.LinAlgError, ValueError):
+            continue
+        comp.append([x[k] for k in DECOMP_KEYS])
+        obs.append(x["obs"])
+    return np.array(comp), np.array(obs)
+
+
+def alt_betas(d, resp="ACE"):
+    """[RSST, RN34] sensitivities from estimators other than quasi-Poisson: a Gamma GLM with a
+    log link, and OLS on ln(resp) (both with the time term)."""
+    t = d.year.values.astype(float)
+    X = sm.add_constant(np.column_stack([d.RSST, d.RN34, t - t.mean()]))
+    y = d[resp].values.astype(float)
+    gam = sm.GLM(y, X, family=sm.families.Gamma(sm.families.links.Log())).fit(scale="X2")
+    ols = sm.OLS(np.log(y), X).fit()
+    return dict(gamma_glm=gam.params[1:3], ols_log=ols.params[1:3])
 
 
 def block_indices(rng, n, L):

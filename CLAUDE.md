@@ -92,6 +92,14 @@ Baseline: 1980–2025, ASO, trop20, legacy data. The rebuilt data give ACE share
 - `code/build_deck.js` still depends on the sandbox pptx skill and `/tmp/ts.json`. It is not part of the pipeline.
 - The Atlantic/East Pacific divide in `hurdat.py` is a hand-drawn approximation.
 
+## Non-overlapping decomposition (done; added in response to peer review, 2026-10-29)
+`model.decompose`: Atlantic net = β_A(dRSST/dt − γ dRN34/dt); Pacific total = (β_P + β_A γ) dRN34/dt (= β_RN34-alone × RN34 trend); plus the fitted time term δ. These sum to ≈ the observed trend. Ranges use component / point observed trend (`bootstrap_decomposition`).
+- **Rebuilt ERSST, baseline:** Atlantic net 80% [22, 182], Pacific total 31% [7, 63] (P>0 = 0.98), time term −11%. MDR − S. Atl. 0–60S: 90% / 30% / −16%.
+- Pacific total is 30–31% for all 8 indices *by construction* (it doesn't depend on the Atlantic index). HadISST: 24% [0, 52]; COBE: 31% [4, 60].
+- Block lengths 3–10 give the same Pacific range. Gamma GLM β = 1.15 / −0.19; OLS ln(ACE) 1.17 / −0.17.
+- Out of sample, the 1950–79 RN34-alone β (−0.12) implies a Pacific total of only 12% (9–13% across datasets): the OOS test supports the Atlantic sensitivity, not the size of the Pacific share.
+- Paper (`paper/`) now uses this split; Figure 1b shows it for MDR − trop and MDR − S. Atl. 0–60S.
+
 ## Out-of-sample results (done; rebuilt data, ACE, MDR − trop20)
 Method: fit the sensitivities in one period and multiply them by the other period's predictor trends. Uncertainty comes from independent block bootstraps of each period. Trends below are ln(ACE) per decade.
 

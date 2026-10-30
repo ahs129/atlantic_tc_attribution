@@ -3,6 +3,7 @@ import numpy as np
 
 from . import model as m
 from .data import load
+from .oos import EARLY
 
 
 def key_results(source="rebuilt", y0=1980, nboot=0):
@@ -40,6 +41,24 @@ def key_results(source="rebuilt", y0=1980, nboot=0):
     r["start_year_detail"] = {s: dict(beta=a.beta, se=a.fit.bse[1:3], trend_dec=10 * a.trend,
                                       share=a.share) for s, a in sy_att.items()}
 
+    # Non-overlapping decomposition and alternative estimators, for the baseline index and
+    # MDR - S. Atlantic 0-60S
+    dec_data = {"trop": d}
+    if "satl60_ASO" in sst:
+        dec_data["satl60"] = m.period(m.build(sst, tc, ref="satl60"), y0)
+    r["decomposition"] = {k: m.decompose(v) for k, v in dec_data.items()}
+    r["alt_betas"] = {k: m.alt_betas(v) for k, v in dec_data.items()}
+
+    # Out of sample (fit 1950-79): how much of the predicted 1980-2025 trend is Pacific
+    early = m.period(full, *EARLY)
+    fe = m.attribute(early, "ACE")
+    late_trend_rn34 = m.slope(d.RN34, t)
+    r["oos_pacific"] = dict(
+        beta_rn34=fe.beta[1], beta_rn34_alone=m.single_predictor_beta(early, "ACE", "RN34"),
+        share_direct=fe.beta[1] * late_trend_rn34 / r["ACE"]["obs_dec"] * 10,
+        share_total=m.single_predictor_beta(early, "ACE", "RN34") * late_trend_rn34
+        / r["ACE"]["obs_dec"] * 10)
+
     dr = m.period(m.build(sst, tc, roni=roni), y0)
     r["corr_RN34_RONI"] = np.corrcoef(d.set_index("year").RN34.loc[dr.year], dr.RN34)[0, 1]
 
@@ -53,6 +72,14 @@ def key_results(source="rebuilt", y0=1980, nboot=0):
                     obs_dec=np.percentile(10 * ob, [5, 50, 95]),
                     p_rsst_gt_rn34=np.mean(c[:, 0] > c[:, 1]),
                     p_rn34_pos=np.mean(c[:, 1] > 0))
+        # Decomposition ranges: components / point observed trend; block-length sensitivity
+        r["decomp_boot"] = {}
+        for lab, dd in dec_data.items():
+            for L in (3, 5, 7, 10):
+                c, _ = m.bootstrap_decomposition(dd, nb=nboot, L=L)
+                r["decomp_boot"][(lab, L)] = dict(
+                    share=np.percentile(c / r["decomposition"][lab]["obs"], [5, 95], axis=0),
+                    p_pac_pos=np.mean(c[:, 1] > 0))
     return r
 
 
@@ -83,4 +110,26 @@ def format_report(r, source):
             L.append(f"  {lab:4s} {k:3s} RSST {np.round(c[:, 0], 3)} RN34 {np.round(c[:, 1], 3)} "
                      f"obs {np.round(b['obs_dec'], 3)} P(RSST>RN34)={b['p_rsst_gt_rn34']:.2f} "
                      f"P(RN34>0)={b['p_rn34_pos']:.2f}")
+    p = lambda x: f"{100 * x:.0f}%"
+    L += ["", "Non-overlapping decomposition of the ACE trend (shares of the observed trend):",
+          "Atlantic net of Pacific + Pacific total (direct + via RSST) + fitted time term."]
+    for lab, x in r["decomposition"].items():
+        o = x["obs"]
+        L.append(f"  {lab:6s} Atl. {p(x['atl_indep'] / o)} + Pac. total {p(x['pac_total'] / o)} "
+                 f"+ time term {p(x['resid'] / o)} = {p((x['atl_indep'] + x['pac_total'] + x['resid']) / o)}"
+                 f" (Pac. direct {p(x['pac_direct'] / o)})")
+    if "decomp_boot" in r:
+        L += ["5-95% ranges (components / point observed trend), by bootstrap block length L:"]
+        for (lab, Lb), b in r["decomp_boot"].items():
+            s = b["share"]
+            L.append(f"  {lab:6s} L={Lb:2d}: " + ", ".join(
+                f"{k} [{p(s[0, i])}, {p(s[1, i])}]" for i, k in enumerate(m.DECOMP_KEYS))
+                + f"; P(Pac. total > 0) = {b['p_pac_pos']:.2f}")
+    L += ["", "ACE sensitivities by estimator (RSST, RN34):"]
+    for lab, b in r["alt_betas"].items():
+        L.append(f"  {lab:6s} Gamma GLM {np.round(b['gamma_glm'], 2)}, OLS ln(ACE) {np.round(b['ols_log'], 2)}")
+    op = r["oos_pacific"]
+    L += ["", f"Out of sample (fit 1950-79): beta RN34 {op['beta_rn34']:.2f} (alone "
+          f"{op['beta_rn34_alone']:.2f}) -> Pacific share of the 1980-2025 trend: direct "
+          f"{p(op['share_direct'])}, total {p(op['share_total'])}"]
     return "\n".join(L)

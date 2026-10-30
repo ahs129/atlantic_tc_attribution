@@ -34,3 +34,23 @@ Block bootstrap (5/50/95%, ln units per decade):
   satl TS  RSST [-0.002  0.033  0.112] RN34 [0.    0.023 0.046] obs [0.128 0.191 0.249] P(RSST>RN34)=0.64 P(RN34>0)=0.95
   satl HU  RSST [0.015 0.062 0.166] RN34 [0.    0.037 0.073] obs [0.045 0.125 0.194] P(RSST>RN34)=0.74 P(RN34>0)=0.95
   satl MH  RSST [0.004 0.068 0.18 ] RN34 [0.    0.045 0.088] obs [0.076 0.212 0.334] P(RSST>RN34)=0.66 P(RN34>0)=0.95
+
+Non-overlapping decomposition of the ACE trend (shares of the observed trend):
+Atlantic net of Pacific + Pacific total (direct + via RSST) + fitted time term.
+  trop   Atl. 80% + Pac. total 24% + time term -2% = 103% (Pac. direct 13%)
+  satl60 Atl. 89% + Pac. total 24% + time term -6% = 107% (Pac. direct 24%)
+5-95% ranges (components / point observed trend), by bootstrap block length L:
+  trop   L= 3: atl_indep [25%, 202%], pac_total [-2%, 57%], pac_direct [-3%, 36%], resid [-107%, 88%]; P(Pac. total > 0) = 0.94
+  trop   L= 5: atl_indep [18%, 227%], pac_total [-0%, 52%], pac_direct [-4%, 32%], resid [-126%, 88%]; P(Pac. total > 0) = 0.95
+  trop   L= 7: atl_indep [12%, 265%], pac_total [-1%, 54%], pac_direct [-4%, 33%], resid [-162%, 87%]; P(Pac. total > 0) = 0.94
+  trop   L=10: atl_indep [-0%, 321%], pac_total [3%, 52%], pac_direct [-8%, 30%], resid [-221%, 82%]; P(Pac. total > 0) = 0.96
+  satl60 L= 3: atl_indep [30%, 199%], pac_total [-2%, 56%], pac_direct [-2%, 52%], resid [-107%, 94%]; P(Pac. total > 0) = 0.94
+  satl60 L= 5: atl_indep [20%, 226%], pac_total [0%, 51%], pac_direct [0%, 45%], resid [-126%, 97%]; P(Pac. total > 0) = 0.95
+  satl60 L= 7: atl_indep [15%, 260%], pac_total [-1%, 52%], pac_direct [-1%, 46%], resid [-167%, 102%]; P(Pac. total > 0) = 0.94
+  satl60 L=10: atl_indep [9%, 304%], pac_total [2%, 51%], pac_direct [2%, 43%], resid [-218%, 104%]; P(Pac. total > 0) = 0.96
+
+ACE sensitivities by estimator (RSST, RN34):
+  trop   Gamma GLM [ 1.14 -0.24], OLS ln(ACE) [ 1.16 -0.21]
+  satl60 Gamma GLM [ 0.78 -0.4 ], OLS ln(ACE) [ 0.75 -0.38]
+
+Out of sample (fit 1950-79): beta RN34 0.03 (alone -0.12) -> Pacific share of the 1980-2025 trend: direct -2%, total 9%
