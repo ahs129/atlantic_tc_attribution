@@ -1,6 +1,13 @@
 # Relative Atlantic Warming and a La Niña-Like Pacific Trend in the Post-1980 Increase in North Atlantic Hurricane Activity: A Statistical Decomposition
 
-**[Author list and affiliations]**
+**Adam H. Sobel**<sup>1,2</sup>
+
+<sup>1</sup>Lamont-Doherty Earth Observatory, Columbia University, New York, NY, USA
+<sup>2</sup>Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA
+
+Corresponding author: Adam H. Sobel (ahs129@columbia.edu)
+
+*This study was carried out with substantial assistance from the AI model Claude (Anthropic); see the Use of AI Tools section.*
 
 *Preprint draft (arXiv). Every number is produced by the `tcattr` pipeline in this repository (rebuilt data, ERSSTv5 unless stated otherwise).*
 
@@ -145,9 +152,13 @@ The framework has limitations. Attributions to statistical predictors are not ca
 
 HURDAT2 is available from the NOAA National Hurricane Center (https://www.nhc.noaa.gov/data/hurdat/; file `hurdat2-1851-2025-092326.txt`). ERSSTv5 and COBE-SST2 were obtained from the NOAA PSL THREDDS server (https://psl.noaa.gov/data/gridded/). HadISST1.1 is available from the Met Office Hadley Centre (https://www.metoffice.gov.uk/hadobs/hadisst/). CPC RONI is available from the NOAA Climate Prediction Center. The analysis code (`tcattr`), including source URLs and checksums of all inputs, is available at **[repository / Zenodo DOI to be added]**.
 
+## Use of AI Tools
+
+The author posed the research question and the hypothesis that the post-1980 increase reflects both relative Atlantic warming and a La Niña-like Pacific trend, decided the scope and framing of the paper, and directed the analysis and revisions. Claude (Anthropic), an AI model used through the Claude Code software, wrote the analysis code (data retrieval and processing, the regression, decomposition, bootstrap and out-of-sample calculations), ran the analyses, made the figures and tables, and wrote the first draft of the manuscript and its revisions. A draft was reviewed by ChatGPT (OpenAI) [version], acting as a peer reviewer; the revisions made in response include the non-overlapping decomposition, the uncertainty range on the Pacific contribution, and the alternative-estimator and block-length checks. The author reviewed the results and the text and takes full responsibility for the content of this paper.
+
 ## Acknowledgments
 
-**[Funding and acknowledgments.]**
+**[Funding.]** We thank ChatGPT (OpenAI) for a review of an earlier draft.
 
 ## References
 
@@ -165,7 +176,7 @@ Hirahara, S., Ishii, M., & Fukuda, Y. (2014). Centennial-scale sea surface tempe
 
 Huang, B., Thorne, P. W., Banzon, V. F., Boyer, T., Chepurin, G., Lawrimore, J. H., et al. (2017). Extended Reconstructed Sea Surface Temperature, version 5 (ERSSTv5): Upgrades, validations, and intercomparisons. *Journal of Climate, 30*, 8179–8205.
 
-Kossin, J. P., & Vimont, D. J. (2007). A more general framework for understanding Atlantic hurricane variability and trends. *Bulletin of the American Meteorological Society, 88*(11), 1767–1781.
+Kossin, J. P., & Vimont, D. J. (2007). A more general framework for understanding Atlantic hurricane variability and trends. *Bulletin of the American Meteorological Society, 88*(11), 1767–1782.
 
 Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *Annals of Statistics, 17*, 1217–1241.
 

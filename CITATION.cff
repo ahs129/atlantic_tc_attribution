@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "tcattr: relative Atlantic warming and a La Niña-like Pacific trend in the post-1980 increase in North Atlantic hurricane activity"
+type: software
+authors:
+  - family-names: Sobel
+    given-names: Adam H.
+    orcid: "https://orcid.org/0000-0003-3602-0567"
+    affiliation: "Lamont-Doherty Earth Observatory and Department of Applied Physics and Applied Mathematics, Columbia University"
+license: MIT
+repository-code: "https://github.com/ahs129/atlantic_tc_attribution"
+version: "1.0.0"
+date-released: "2026-12-02"
+keywords:
+  - tropical cyclones
+  - Atlantic hurricanes
+  - ENSO
+  - sea surface temperature
+  - attribution

@@ -2,6 +2,7 @@
 name = "tcattr"
 version = "0.1.0"
 description = "Attribution of the post-1980 Atlantic TC trend to relative Atlantic SST and a La Nina-like Pacific"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "gcsfs>=2026.10.0",
