@@ -150,15 +150,19 @@ The framework has limitations. Attributions to statistical predictors are not ca
 
 ## Open Research
 
-HURDAT2 is available from the NOAA National Hurricane Center (https://www.nhc.noaa.gov/data/hurdat/; file `hurdat2-1851-2025-092326.txt`). ERSSTv5 and COBE-SST2 were obtained from the NOAA PSL THREDDS server (https://psl.noaa.gov/data/gridded/). HadISST1.1 is available from the Met Office Hadley Centre (https://www.metoffice.gov.uk/hadobs/hadisst/). CPC RONI is available from the NOAA Climate Prediction Center. The analysis code (`tcattr`), including source URLs and checksums of all inputs, is available at **[repository / Zenodo DOI to be added]**.
+HURDAT2 is available from the NOAA National Hurricane Center (https://www.nhc.noaa.gov/data/hurdat/; file `hurdat2-1851-2025-092326.txt`). ERSSTv5 and COBE-SST2 were obtained from the NOAA PSL THREDDS server (https://psl.noaa.gov/data/gridded/). HadISST1.1 is available from the Met Office Hadley Centre (https://www.metoffice.gov.uk/hadobs/hadisst/). CPC RONI is available from the NOAA Climate Prediction Center. The analysis code (`tcattr`), including source URLs and checksums of all inputs, is available at https://github.com/ahs129/atlantic_tc_attribution and archived on Zenodo (https://doi.org/10.5281/zenodo.24759806).
 
 ## Use of AI Tools
 
-The author posed the research question and the hypothesis that the post-1980 increase reflects both relative Atlantic warming and a La Niña-like Pacific trend, decided the scope and framing of the paper, and directed the analysis and revisions. Claude (Anthropic), an AI model used through the Claude Code software, wrote the analysis code (data retrieval and processing, the regression, decomposition, bootstrap and out-of-sample calculations), ran the analyses, made the figures and tables, and wrote the first draft of the manuscript and its revisions. A draft was reviewed by ChatGPT (OpenAI) [version], acting as a peer reviewer; the revisions made in response include the non-overlapping decomposition, the uncertainty range on the Pacific contribution, and the alternative-estimator and block-length checks. The author reviewed the results and the text and takes full responsibility for the content of this paper.
+The author posed the research question and the hypothesis that the post-1980 increase reflects both relative Atlantic warming and a La Niña-like Pacific trend, decided the scope and framing of the paper, and directed the analysis and revisions. Claude (Anthropic), an AI model used through the Claude Code software, wrote the analysis code (data retrieval and processing, the regression, decomposition, bootstrap and out-of-sample calculations), ran the analyses, made the figures and tables, and wrote the first draft of the manuscript and its revisions. A draft was reviewed by ChatGPT (OpenAI), acting as a peer reviewer; the revisions made in response include the non-overlapping decomposition, the uncertainty range on the Pacific contribution, and the alternative-estimator and block-length checks. The author reviewed the results and the text and takes full responsibility for the content of this paper.
+
+## Conflict of Interest Disclosure
+
+AHS receives research funding from Aon, a reinsurance broker. Aon had no role in the design, analysis or interpretation of this study.
 
 ## Acknowledgments
 
-**[Funding.]** We thank ChatGPT (OpenAI) for a review of an earlier draft.
+AHS acknowledges funding from the National Science Foundation, Department of Energy, and Aon. We thank ChatGPT (OpenAI) for a review of an earlier draft.
 
 ## References
 

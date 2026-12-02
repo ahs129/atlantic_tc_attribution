@@ -40,4 +40,4 @@ uv run pytest                                        # regression tests of the k
 This code was written with substantial assistance from Claude (Anthropic); see the paper's "Use of AI Tools" section.
 
 ## License
-MIT; see [LICENSE](LICENSE). To cite the code, see [CITATION.cff](CITATION.cff).
+MIT; see [LICENSE](LICENSE). Archived on Zenodo: [doi:10.5281/zenodo.24759806](https://doi.org/10.5281/zenodo.24759806) (all versions). To cite the code, see [CITATION.cff](CITATION.cff).

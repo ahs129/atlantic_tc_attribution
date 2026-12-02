@@ -163,3 +163,23 @@ Adam recalled that HadISST has a stronger La Niña-like trend.
 ### Open next steps
 1. Resume the aerosol split (unscaled multi-model and/or better-posed scaling; MIROC6 next).
 2. Optional: a high-pass/differenced sensitivity option in the pipeline.
+
+## 2026-10-22 to 2026-12-02: GRL paper, peer-review revision, public release
+
+### 1. GRL / arXiv draft (`paper/`)
+- AGU `agujournal2019` LaTeX (`grl_paper.tex`) with a Markdown mirror (`grl_draft.md`); every number comes from `tcattr`.
+- Adam dropped the aerosol (CanESM5) section and the SST-trend attribution framing: the aerosol split is not needed for this paper and stays on hold.
+
+### 2. Revision after a ChatGPT peer review (2026-10-29/30)
+- Added the non-overlapping decomposition (`model.decompose`, `bootstrap_decomposition`): Atlantic net 80% [22, 182], Pacific total 31% [7, 63], time term −11% (rebuilt ERSST, baseline). Details in CLAUDE.md.
+- Added the Pacific-share uncertainty range and the alternative-estimator (Gamma GLM, OLS) and block-length (3–10) checks.
+
+### 3. Finishing for arXiv (2026-12-01/02)
+- All 25 references checked against Crossref; all real. One fix (Kossin & Vimont 2007 pages end at 1782); DOIs added to every entry.
+- Author block (Sobel, LDEO and APAM, Columbia), Use of AI Tools section, funding (NSF, DOE, Aon).
+- Repo made public with an MIT LICENSE, README and CITATION.cff (ORCID 0000-0003-3602-0567). Release v1.0.0 archived on Zenodo: version DOI 10.5281/zenodo.24759807, concept DOI 10.5281/zenodo.24759806 (cited in the paper).
+- Adam chose to keep CLAUDE.md, docs/notes.md and the session transcript in the public repo.
+
+### Open next steps
+1. Post to arXiv; then journal submission.
+2. Aerosol split of RSST: on hold (not needed for this paper).
